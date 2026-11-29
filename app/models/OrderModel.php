@@ -384,3 +384,49 @@ function updateOrderStatusByAdmin(int $orderId, string $newStatus): array {
 
     return ['ok' => true];
 }
+
+function autoCompleteExpiredOrders(): int {
+    static $synced = false;
+    if ($synced) {
+        return 0;
+    }
+    $synced = true;
+
+    $pdo = getDBConnection();
+    $stmt = $pdo->query(
+        "SELECT o.order_id, o.start_date, p.duration_days, p.applicable_days
+         FROM orders o
+         JOIN packages p ON p.package_id = o.package_id
+         WHERE o.status = 'Aktif'"
+    );
+    $activeOrders = $stmt->fetchAll();
+    if (empty($activeOrders)) {
+        return 0;
+    }
+
+    $today = date('Y-m-d');
+    $expiredIds = [];
+    foreach ($activeOrders as $row) {
+        $endDate = calculateOrderEndDate(
+            $row['start_date'],
+            (int) $row['duration_days'],
+            $row['applicable_days']
+        );
+        if ($endDate < $today) {
+            $expiredIds[] = (int) $row['order_id'];
+        }
+    }
+
+    if (empty($expiredIds)) {
+        return 0;
+    }
+
+    $placeholders = implode(', ', array_fill(0, count($expiredIds), '?'));
+    $updateStmt = $pdo->prepare(
+        "UPDATE orders SET status = 'Selesai'
+         WHERE status = 'Aktif' AND order_id IN ({$placeholders})"
+    );
+    $updateStmt->execute($expiredIds);
+
+    return $updateStmt->rowCount();
+}

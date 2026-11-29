@@ -3,6 +3,7 @@ require_once __DIR__ . '/../models/OrderModel.php';
 require_once __DIR__ . '/../models/ReviewModel.php';
 
 requireRole('Pelanggan');
+autoCompleteExpiredOrders();
 
 $currentUserId = (int) $_SESSION['user_id'];
 $orderId = (int) ($_GET['id'] ?? $_POST['order_id'] ?? 0);

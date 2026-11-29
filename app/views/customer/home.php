@@ -147,25 +147,27 @@
                 </div>
                 <p>Kepuasan Pelanggan adalah Prioritas kami</p>
 
-                <div class="row g-3 g-md-4 mt-3 mt-md-4 justify-content-center w-100 text-start">
-                    <?php foreach ($reviews as $review): ?>
-                        <div class="col-12 col-sm-6 col-xl-3">
-                            <div class="review-wrapper">
-                                <div class="review d-flex gap-3">
-                                    <img src="./assets/svg/quote.svg" alt="quote">
-                                    <p>“<?= htmlspecialchars($review['review']) ?>”</p>
-                                </div>
-        
-                                <div class="profile d-flex align-items-center gap-3">
-                                    <div class="profile-img"><?= htmlspecialchars($review['initial_name']) ?></div>
-                                    <div class="profile-detail">
-                                        <h3><?= htmlspecialchars($review['name']) ?></h3>
-                                        <div class="rating"><?= renderStars((float) htmlspecialchars($review['rating'])) ?></div>
+                <div class="home-review-carousel mt-3 mt-md-4 w-100 text-start">
+                    <div class="home-review-track">
+                        <?php foreach (array_merge($reviews, $reviews) as $idx => $review): ?>
+                            <div class="home-review-slide" <?= $idx >= count($reviews) ? 'aria-hidden="true"' : '' ?>>
+                                <div class="review-wrapper">
+                                    <div class="review d-flex gap-3">
+                                        <img src="./assets/svg/quote.svg" alt="quote">
+                                        <p>“<?= htmlspecialchars($review['review']) ?>”</p>
+                                    </div>
+
+                                    <div class="profile d-flex align-items-center gap-3">
+                                        <div class="profile-img"><?= htmlspecialchars($review['initial_name']) ?></div>
+                                        <div class="profile-detail">
+                                            <h3><?= htmlspecialchars($review['name']) ?></h3>
+                                            <div class="rating"><?= renderStars((float) htmlspecialchars($review['rating'])) ?></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    <?php endforeach; ?>  
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
         </div>

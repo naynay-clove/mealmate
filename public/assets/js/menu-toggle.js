@@ -1,5 +1,7 @@
 let currentMode = 'daily';
 let currentWeeklyDay = 'Senin';
+let currentRenderedMenus = [];
+let currentDateLabel = '';
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -46,7 +48,7 @@ function switchMode(mode) {
             selectorContainer.classList.remove('is-open');
         }
         updateHeader('Menu Hari ini', 'Menu yang tersedia untuk hari ini', todayFormatted);
-        renderCards(dailyData);
+        renderCards(dailyData, todayFormatted);
     } else {
         btnDaily.classList.add('non-active');
         btnDaily.classList.remove('active');
@@ -98,7 +100,77 @@ function selectWeeklyDay(day, isMobileSelect = false) {
     const dateText = dayData.tanggal || day;
 
     updateHeader(`Menu Hari ${day}`, `Menu yang tersedia untuk hari ${day}`, dateText);
-    renderCards(menus);
+    renderCards(menus, dateText);
+}
+
+function getSlotBadgeMeta(slot) {
+    if (slot === 'Siang') {
+        return { badgeClass: 'badge-siang', iconClass: 'bi-sun-fill' };
+    }
+    if (slot === 'Malam') {
+        return { badgeClass: 'badge-malam', iconClass: 'bi-moon-stars' };
+    }
+    return { badgeClass: 'badge-pagi', iconClass: 'bi-sunrise' };
+}
+
+function buildStarsHtml(ratingValue) {
+    const rating = Number(ratingValue) || 0;
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+        if (rating >= i) {
+            html += '<i class="bi bi-star-fill"></i>';
+        } else if (rating >= i - 0.5) {
+            html += '<i class="bi bi-star-half"></i>';
+        } else {
+            html += '<i class="bi bi-star"></i>';
+        }
+    }
+    return html;
+}
+
+function openMenuDetailModal(index) {
+    const item = currentRenderedMenus[index];
+    const modalEl = document.getElementById('menuDetailModal');
+    if (!item || !modalEl) {
+        return;
+    }
+
+    const meta = getSlotBadgeMeta(item.slot);
+    const imgEl = document.getElementById('menuDetailImage');
+    const slotEl = document.getElementById('menuDetailSlot');
+    const dateEl = document.getElementById('menuDetailDate');
+    const starsEl = document.getElementById('menuDetailStars');
+    const reviewsEl = document.getElementById('menuDetailReviews');
+    const titleEl = document.getElementById('menuDetailTitle');
+    const descEl = document.getElementById('menuDetailDescription');
+
+    if (imgEl) {
+        imgEl.src = `./assets/img/${item.image || 'nasi-lemak.webp'}`;
+        imgEl.alt = item.menu_name || '';
+    }
+    if (slotEl) {
+        slotEl.className = `badge-slot ${meta.badgeClass}`;
+        slotEl.innerHTML = `<i class="bi ${meta.iconClass}"></i> ${escapeHtml(item.slot)}`;
+    }
+    if (dateEl) {
+        dateEl.textContent = currentDateLabel || todayFormatted || '';
+    }
+    if (starsEl) {
+        starsEl.innerHTML = buildStarsHtml(item.rating);
+    }
+    if (reviewsEl) {
+        const revCount = Number(item.reviews) || 0;
+        const ratingNum = Number(item.rating) || 0;
+        reviewsEl.textContent = `${ratingNum.toFixed(1)} (${revCount} ulasan)`;
+    }
+    if (titleEl) {
+        titleEl.textContent = item.menu_name || '';
+    }
+    if (descEl) {
+        descEl.textContent = item.description || 'Deskripsi menu belum tersedia.';
+    }
+
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
 
 function updateHeader(title, subtitle, date) {
@@ -112,11 +184,14 @@ function updateHeader(title, subtitle, date) {
     document.getElementById('header-date').innerText = date;
 }
 
-function renderCards(menus) {
+function renderCards(menus, dateLabel = '') {
     const container = document.getElementById('menu-cards-container');
     if (!container) {
         return;
     }
+
+    currentRenderedMenus = Array.isArray(menus) ? menus : [];
+    currentDateLabel = dateLabel || todayFormatted || '';
 
     if (!menus || menus.length === 0) {
         container.innerHTML = '<div class="col-12 text-center py-5 menu-card-animate"><p class="text-muted mb-0">Belum ada jadwal menu yang tersedia</p></div>';
@@ -126,56 +201,37 @@ function renderCards(menus) {
     let allCardsHtml = '';
 
     menus.forEach((item, index) => {
-        let badgeClass = 'badge-pagi';
-        let iconClass = 'bi-sunrise';
-
-        if (item.slot === 'Siang') {
-            badgeClass = 'badge-siang';
-            iconClass = 'bi-sun-fill';
-        } else if (item.slot === 'Malam') {
-            badgeClass = 'badge-malam';
-            iconClass = 'bi-moon-stars';
-        }
-
-        const rating = Number(item.rating) || 0;
+        const meta = getSlotBadgeMeta(item.slot);
         const reviews = Number(item.reviews) || 0;
-        let starsHtml = '';
-
-        for (let i = 1; i <= 5; i++) {
-            if (rating >= i) {
-                starsHtml += '<i class="bi bi-star-fill"></i>';
-            } else if (rating >= i - 0.5) {
-                starsHtml += '<i class="bi bi-star-half"></i>';
-            } else {
-                starsHtml += '<i class="bi bi-star"></i>';
-            }
-        }
-
+        const starsHtml = buildStarsHtml(item.rating);
         const delayMs = index * 55;
 
         allCardsHtml += `
             <div class="card-container col-md d-flex justify-content-center align-items-center p-0 gap-3 menu-card-animate" style="animation-delay: ${delayMs}ms;">
-                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden" style="max-width: 400px;">
+                <div class="card menu-detail-card h-100 shadow-sm border-0 rounded-4 overflow-hidden" style="max-width: 400px;" role="button" tabindex="0" onclick="openMenuDetailModal(${index})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMenuDetailModal(${index}); }">
                     <div class="position-relative">
                         <img src="./assets/img/${escapeHtml(item.image)}" class="card-img-top" alt="${escapeHtml(item.menu_name)}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover;">
 
-                        <span class="badge-slot ${badgeClass}">
-                            <i class="bi ${iconClass}"></i>
+                        <span class="badge-slot ${meta.badgeClass}">
+                            <i class="bi ${meta.iconClass}"></i>
                             ${escapeHtml(item.slot)}
                         </span>
                     </div>
 
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title fw-bold text-success mb-2">${escapeHtml(item.menu_name)}</h5>
-                        <p class="card-text text-muted small flex-grow-1">
+                        <p class="card-text text-muted small flex-grow-1 menu-card-desc">
                             ${escapeHtml(item.description)}
                         </p>
 
-                        <div class="d-flex align-items-center gap-1 mt-2">
-                            <div class="text-warning small">
-                                ${starsHtml}
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-2">
+                            <div class="d-flex align-items-center gap-1">
+                                <div class="text-warning small">
+                                    ${starsHtml}
+                                </div>
+                                <span class="text-muted small fw-semibold ms-1">(${reviews})</span>
                             </div>
-                            <span class="text-muted small fw-semibold ms-1">(${reviews})</span>
+                            <span class="menu-card-more">Lihat Detail <i class="bi bi-chevron-right"></i></span>
                         </div>
                     </div>
                 </div>
@@ -192,6 +248,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const requestedMode = urlParams.get('mode') === 'weekly' ? 'weekly' : 'daily';
         switchMode(requestedMode);
+    }
+    const detailPackageLink = document.getElementById('menuDetailPackageLink');
+    const detailModalEl = document.getElementById('menuDetailModal');
+    if (detailPackageLink && detailModalEl) {
+        detailPackageLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            bootstrap.Modal.getOrCreateInstance(detailModalEl).hide();
+            const target = document.getElementById('packages-section');
+            if (target) {
+                setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 180);
+            }
+        });
     }
     initPackageSlider();
 });

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../models/OrderModel.php';
 
 requireRole('Admin');
+autoCompleteExpiredOrders();
 
 $statusFilter = trim($_GET['status'] ?? 'Semua');
 if ($statusFilter !== 'Semua' && !in_array($statusFilter, getValidOrderStatuses(), true)) {

@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/../models/OrderModel.php';
 require_once __DIR__ . '/../models/ReportModel.php';
 
 requireRole('Admin');
+autoCompleteExpiredOrders();
 
 $preset = trim((string) ($_GET['period'] ?? '12w'));
 $customStart = isset($_GET['start_date']) ? trim((string) $_GET['start_date']) : null;

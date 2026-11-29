@@ -77,38 +77,57 @@ if (!empty($dbPackages)) {
         'price' => '125.000',
     ]);
 }
-$reviews = [];
-try {
-    $pdo = getDBConnection();
-    $stmtRev = $pdo->query(
-        "SELECT r.rating, r.comment, u.name
-         FROM reviews r
-         JOIN orders o ON o.order_id = r.order_id
-         JOIN users u ON u.user_id = o.user_id
-         WHERE r.comment IS NOT NULL AND TRIM(r.comment) != ''
-         ORDER BY r.created_at DESC, r.review_id DESC
-         LIMIT 4"
-    );
-    foreach ($stmtRev->fetchAll() as $revRow) {
-        $reviews[] = [
-            'name' => $revRow['name'],
-            'initial_name' => getInitials($revRow['name']),
-            'review' => $revRow['comment'],
-            'rating' => (string) $revRow['rating'],
-        ];
-    }
-} catch (Throwable $e) {
-    $reviews = [];
-}
-
-if (empty($reviews)) {
-    $reviews = array_map(static fn (float $rating): array => [
-        'name' => 'Luna Maya Lestari',
-        'initial_name' => 'LM',
-        'review' => 'Rasanya seperti masakan rumah sendiri. Harganya juga terjangkau. Recommended!!!!',
-        'rating' => (string) $rating,
-    ], [4.5, 4.0, 3.2, 3.0]);
-}
+$reviews = [
+    [
+        'name' => 'Nadia Putri',
+        'initial_name' => 'NP',
+        'review' => 'Rasanya benar-benar seperti masakan rumah sendiri. Menunya variatif tiap hari dan pengantarannya selalu tepat waktu.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Raka Pratama',
+        'initial_name' => 'RP',
+        'review' => 'Sangat membantu buat anak kos yang sibuk kuliah. Harga terjangkau, porsinya pas, dan makanannya selalu hangat saat sampai.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Alya Ramadhani',
+        'initial_name' => 'AR',
+        'review' => 'Ayam bakar madu dan sop ayam beningnya favorit banget. Sejak langganan MealMate jadi tidak pernah pusing mikir makan siang di kantor.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Dimas Saputra',
+        'initial_name' => 'DS',
+        'review' => 'Kemasannya rapi, bersih, dan bumbunya terasa segar tanpa berlebihan. Proses pesan paket mingguan juga gampang banget.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Siti Rahmawati',
+        'initial_name' => 'SR',
+        'review' => 'Pilihan menu harian dan mingguan bisa dicek dulu sebelum pesan. Cocok sekali untuk pekerja yang ingin makan sehat dan praktis.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Kevin Wijaya',
+        'initial_name' => 'KW',
+        'review' => 'Sudah dua bulan berlangganan paket kantor, belum pernah bosan karena rotasi lauknya selalu beda dan kualitas rasanya konsisten.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Dewi Anggraini',
+        'initial_name' => 'DA',
+        'review' => 'Layanan antar pagi selalu datang sebelum jam kerja dimulai. Sayurannya masih segar dan sambalnya mantap.',
+        'rating' => '5',
+    ],
+    [
+        'name' => 'Fajar Nugroho',
+        'initial_name' => 'FN',
+        'review' => 'Sangat direkomendasikan untuk mahasiswa dan karyawan. Hemat waktu, hemat biaya, dan nutrisinya jauh lebih terjaga.',
+        'rating' => '5',
+    ],
+];
+shuffle($reviews);
 
 render('customer/home', [
     'title' => 'Beranda - Mealmate',
