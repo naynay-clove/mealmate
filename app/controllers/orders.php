@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../models/OrderModel.php';
 
 requireRole('Pelanggan');
+autoCompleteExpiredOrders();
 
 $userId = (int) $_SESSION['user_id'];
 

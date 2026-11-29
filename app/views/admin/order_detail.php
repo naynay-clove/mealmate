@@ -259,14 +259,9 @@ $bannerConfig = match ($order['status']) {
                         </div>
                     </div>
                 <?php elseif ($order['status'] === 'Aktif'): ?>
-                    <form action="index.php?page=admin-order-detail&id=<?= (int) $order['order_id'] ?>" method="POST">
-                        <input type="hidden" name="action" value="update_status">
-                        <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
-                        <input type="hidden" name="new_status" value="Selesai">
-                        <button type="submit" class="btn btn-mealmate-green w-100 py-2">
-                            <i class="bi bi-check2-all me-1"></i>Tandai Pesanan Selesai
-                        </button>
-                    </form>
+                    <button type="button" class="btn btn-mealmate-green w-100 py-2" data-bs-toggle="modal" data-bs-target="#completeOrderModal">
+                        <i class="bi bi-check2-all me-1"></i>Tandai Pesanan Selesai
+                    </button>
                 <?php endif; ?>
             </div>
         </div>
@@ -309,3 +304,54 @@ $bannerConfig = match ($order['status']) {
         </div>
     </div>
 </div>
+
+<?php if ($order['status'] === 'Aktif'): ?>
+<?php $isBeforeEndDate = date('Y-m-d') < (string) $order['end_date']; ?>
+<div class="modal fade" id="completeOrderModal" tabindex="-1" aria-labelledby="completeOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <form action="index.php?page=admin-order-detail&id=<?= (int) $order['order_id'] ?>" method="POST">
+                <input type="hidden" name="action" value="update_status">
+                <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
+                <input type="hidden" name="new_status" value="Selesai">
+
+                <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                    <h5 class="modal-title fw-bold text-dark" id="completeOrderModalLabel">Konfirmasi Selesaikan Pesanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body px-4 py-3">
+                    <p class="text-muted small mb-3">
+                        Apakah Anda yakin ingin menandai pesanan <strong><?= htmlspecialchars($orderCode) ?></strong> milik <strong><?= htmlspecialchars($order['customer_name']) ?></strong> sebagai <strong>Selesai</strong>?
+                    </p>
+                    <div class="p-3 rounded-3 bg-light small mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Paket</span>
+                            <span class="fw-semibold text-dark"><?= htmlspecialchars($order['package_name']) ?></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Periode Langganan</span>
+                            <span class="fw-semibold text-dark"><?= htmlspecialchars($formatTgl($order['start_date'])) ?> - <?= htmlspecialchars($formatTgl($order['end_date'])) ?></span>
+                        </div>
+                    </div>
+                    <?php if ($isBeforeEndDate): ?>
+                        <div class="alert alert-warning d-flex align-items-start gap-2 py-2 px-3 rounded-3 small mb-0" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+                            <div>Periode langganan ini dijadwalkan berakhir pada <strong><?= htmlspecialchars($formatTgl($order['end_date'])) ?></strong>. Status juga akan otomatis menjadi Selesai setelah tanggal tersebut terlewati.</div>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted small mb-0">
+                            Setelah ditandai selesai, pelanggan dapat memberikan rating dan ulasan untuk menu pada pesanan ini.
+                        </p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="modal-footer border-top-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-mealmate-green rounded-3 px-4">Ya, Tandai Selesai</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>

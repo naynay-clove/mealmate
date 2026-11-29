@@ -344,6 +344,66 @@
     margin-top: 0.5rem;
 }
 
+.home-review-carousel {
+    overflow: hidden;
+    position: relative;
+    padding: 6px 0;
+    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.home-review-track {
+    display: flex;
+    align-items: stretch;
+    gap: 1.25rem;
+    width: max-content;
+    animation: homeReviewScroll 42s linear infinite;
+}
+
+.home-review-carousel:hover .home-review-track,
+.home-review-carousel:focus-within .home-review-track {
+    animation-play-state: paused;
+}
+
+.home-review-slide {
+    flex: 0 0 300px;
+    width: 300px;
+}
+
+@media (max-width: 575.98px) {
+    .home-review-carousel {
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+
+    .home-review-slide {
+        flex: 0 0 265px;
+        width: 265px;
+    }
+}
+
+@keyframes homeReviewScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-review-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .home-review-slide[aria-hidden="true"] {
+        display: none;
+    }
+}
+
 .review-wrapper {
     background-color: #FBFAF5;        
     border: 1px solid #F1EADB;

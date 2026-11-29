@@ -137,7 +137,40 @@
         </div>
     </section>
 
-<!-- Mengirim variabel dari render ke JS -->
+    <div class="modal fade" id="menuDetailModal" tabindex="-1" aria-labelledby="menuDetailTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 overflow-hidden shadow">
+                <div class="position-relative">
+                    <img id="menuDetailImage" src="./assets/img/nasi-lemak.webp" alt="" class="menu-detail-modal-img w-100">
+                    <span id="menuDetailSlot" class="badge-slot badge-pagi"></span>
+                    <button type="button" class="btn-close menu-detail-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span class="menu-detail-date-pill">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            <span id="menuDetailDate"></span>
+                        </span>
+                        <div class="d-flex align-items-center gap-1">
+                            <span id="menuDetailStars" class="text-warning small"></span>
+                            <span id="menuDetailReviews" class="text-muted small fw-semibold"></span>
+                        </div>
+                    </div>
+                    <h4 id="menuDetailTitle" class="fw-bold text-success mb-2"></h4>
+                    <p id="menuDetailDescription" class="text-muted mb-3 menu-detail-modal-desc"></p>
+                    <div class="menu-detail-info-box d-flex align-items-start gap-2 p-3 rounded-3 mb-3">
+                        <i class="bi bi-info-circle-fill text-success mt-1 flex-shrink-0"></i>
+                        <span class="small text-muted">Menu ini disajikan sesuai jadwal harian dan tersedia melalui paket langganan MealMate (tidak dijual satuan).</span>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Tutup</button>
+                        <a href="#packages-section" class="btn menu-detail-cta-btn rounded-3 px-4" id="menuDetailPackageLink">Lihat Paket Langganan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const dailyData = <?= json_encode($dailyMenus); ?>;
         const weeklyData = <?= json_encode($weeklyMenus); ?>;

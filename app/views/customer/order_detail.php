@@ -216,21 +216,12 @@ $backUrl = file_exists(__DIR__ . '/../../controllers/orders.php') ? 'index.php?p
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-3">
+                    <p class="mb-2">
                         Apakah Anda yakin ingin membatalkan pesanan <strong><?= htmlspecialchars($orderCode) ?></strong> (<?= htmlspecialchars($order['package_name']) ?>)?
                     </p>
-                    <div class="mb-2">
-                        <label for="cancelReasonInput" class="form-label small fw-semibold text-muted">
-                            Alasan Pembatalan (Opsional)
-                        </label>
-                        <textarea
-                            id="cancelReasonInput"
-                            name="cancel_reason"
-                            rows="2"
-                            class="form-control"
-                            placeholder="Contoh: Ingin mengganti pilihan paket atau jadwal mulai"
-                        ></textarea>
-                    </div>
+                    <p class="text-muted small mb-0">
+                        Status pesanan akan diubah menjadi <strong>Dibatalkan</strong> dan tidak dapat dikembalikan.
+                    </p>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Kembali</button>

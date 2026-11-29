@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../models/OrderModel.php';
 
 requireRole('Admin');
+autoCompleteExpiredOrders();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $rawOrderId = trim((string) ($_GET['id'] ?? ($_POST['order_id'] ?? '0')));
